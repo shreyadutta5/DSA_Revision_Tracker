@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Revision Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== HEADER ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">&lt;/&gt;</span>
+      <div class="brand-text">
+        <h1>DSA Revision Tracker</h1>
+        <p class="terminal-line">~/dsa-tracker <span class="prompt-sym">$</span> <span id="statusLine">ready</span><span class="cursor-blink">_</span></p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="themeToggle" class="icon-btn" title="Toggle theme" aria-label="Toggle dark or light theme">
+        <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button id="addBtn" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Add Question
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== DASHBOARD ===== -->
+  <section class="dashboard" id="dashboard" aria-label="Summary statistics">
+    <div class="stat-card">
+      <span class="stat-dot dot-accent"></span>
+      <div>
+        <p class="stat-label">Total Solved</p>
+        <p class="stat-value" id="statTotal">0</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-dot dot-weak"></span>
+      <div>
+        <p class="stat-label">Weak (&le;2)</p>
+        <p class="stat-value" id="statWeak">0</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-dot dot-strong"></span>
+      <div>
+        <p class="stat-label">Strong (&ge;4)</p>
+        <p class="stat-value" id="statStrong">0</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-dot dot-medium"></span>
+      <div>
+        <p class="stat-label">Top Weak Topic</p>
+        <p class="stat-value stat-value-sm" id="statTopWeak">&mdash;</p>
+      </div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-dot dot-due"></span>
+      <div>
+        <p class="stat-label">Due Now</p>
+        <p class="stat-value" id="statDue">0</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TOOLBAR ===== -->
+  <section class="toolbar">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Search question name...">
+    </div>
+    <select id="filterConfidence">
+      <option value="">All confidence</option>
+      <option value="1">1 - Very weak</option>
+      <option value="2">2 - Weak</option>
+      <option value="3">3 - Medium</option>
+      <option value="4">4 - Strong</option>
+      <option value="5">5 - Very strong</option>
+    </select>
+    <select id="filterPlatform">
+      <option value="">All platforms</option>
+      <option value="LeetCode">LeetCode</option>
+      <option value="GFG">GFG</option>
+      <option value="Codeforces">Codeforces</option>
+      <option value="Other">Other</option>
+    </select>
+    <select id="filterTag">
+      <option value="">All tags</option>
+    </select>
+    <select id="sortBy">
+      <option value="nextRevision">Sort: Next revision</option>
+      <option value="lastRevised">Sort: Last revised</option>
+      <option value="confidence">Sort: Confidence</option>
+      <option value="name">Sort: Name</option>
+    </select>
+  </section>
+
+  <!-- ===== TABLE (desktop) / CARDS (mobile) ===== -->
+  <section class="table-wrap">
+    <table class="q-table" id="qTable">
+      <thead>
+        <tr>
+          <th>Question</th>
+          <th>Platform</th>
+          <th>Tags</th>
+          <th>Confidence</th>
+          <th>Last Revised</th>
+          <th>Next Revision</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="qTableBody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState">
+      <p class="terminal-line">$ no_questions_found<span class="cursor-blink">_</span></p>
+      <p class="empty-sub">Add your first question to start tracking revisions.</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===== SLIDE-OVER FORM PANEL ===== -->
+<div class="overlay" id="overlay"></div>
+<aside class="panel" id="panel" aria-hidden="true">
+  <div class="panel-head">
+    <h2 id="panelTitle">Add Question</h2>
+    <button class="icon-btn" id="closePanel" aria-label="Close panel">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <form id="qForm" class="q-form">
+    <input type="hidden" id="qId">
+
+    <label>Question Name
+      <input type="text" id="qName" required placeholder="e.g. Longest Increasing Subsequence">
+    </label>
+
+    <label>Platform
+      <select id="qPlatform" required>
+        <option value="LeetCode">LeetCode</option>
+        <option value="GFG">GFG</option>
+        <option value="Codeforces">Codeforces</option>
+        <option value="Other">Other</option>
+      </select>
+    </label>
+
+    <label>Topic Tags <span class="hint">(comma separated)</span>
+      <input type="text" id="qTags" placeholder="DP, Graph, Sliding Window">
+    </label>
+
+    <label>Approach
+      <textarea id="qApproach" rows="3" placeholder="Short summary of your approach..."></textarea>
+    </label>
+
+    <label>Time Complexity
+      <input type="text" id="qTime" placeholder="e.g. O(n log n)">
+    </label>
+
+    <label>Confidence Level
+      <select id="qConfidence" required>
+        <option value="1">1 - Very weak</option>
+        <option value="2">2 - Weak</option>
+        <option value="3">3 - Medium</option>
+        <option value="4">4 - Strong</option>
+        <option value="5">5 - Very strong</option>
+      </select>
+    </label>
+
+    <label>Last Revised Date
+      <input type="date" id="qLastRevised" required>
+    </label>
+
+    <label>Mistake Notes
+      <textarea id="qMistakes" rows="3" placeholder="What went wrong / what to remember next time..."></textarea>
+    </label>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" id="cancelForm">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save Question</button>
+    </div>
+  </form>
+</aside>
+
+<!-- Row detail template used by JS -->
+<template id="detailRowTemplate">
+  <tr class="detail-row">
+    <td colspan="7">
+      <div class="detail-box">
+        <div class="detail-col">
+          <p class="detail-label">Approach</p>
+          <p class="detail-text" data-field="approach"></p>
+          <p class="detail-label">Time Complexity</p>
+          <p class="detail-text mono" data-field="time"></p>
+        </div>
+        <div class="detail-col">
+          <p class="detail-label">Mistake Notes</p>
+          <p class="detail-text" data-field="mistakes"></p>
+          <p class="recurring-badge" data-field="recurring" style="display:none">&#9888; Recurring weak topic</p>
+        </div>
+      </div>
+    </td>
+  </tr>
+</template>
+
+<script src="script.js"></script>
+</body>
+</html>
