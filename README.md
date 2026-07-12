@@ -34,7 +34,7 @@ python3 -m http.server 8000
 1. Push this project to a GitHub repository.
 2. Go to **Settings → Pages** in your repo.
 3. Under "Build and deployment", set **Source: Deploy from a branch**, branch `main`, folder `/ (root)`.
-4. Your site will be live at `https://<username>.github.io/<repo-name>/`.
+4. Your site will be live at `https://shreyadutta5.github.io/DSA_Revision_Tracker/`.
 
 ### Netlify / Vercel
 Just import the GitHub repo — no build command needed, publish directory is the repo root.
